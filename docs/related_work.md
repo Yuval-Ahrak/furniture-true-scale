@@ -2,6 +2,22 @@
 
 Literature review for the proposal (November 2026). Grouped by approach; each entry ends with what it means for this project.
 
+## Closest work — interim review (3 papers)
+
+| Paper | Task | Method | Data | Results | Relation to TrueScale |
+|---|---|---|---|---|---|
+| **DIRECT** — Gong et al., ICML 2026 ([arXiv:2606.06601](https://arxiv.org/abs/2606.06601), [code](https://github.com/Gong1130/DIRECT)) | Pose-controllable object insertion | Reference lifted to a 3D proxy (image-to-3D) that the user moves/rotates; appearance, geometry and context injected through separate pathways; FLUX.1-Fill-dev + LoRA (rank 128), plus an SD-based variant | ~160K pairs: ~65K synthesized from SA-1B, ~93K filtered from MVImgNet; 200-pair held-out test | FLUX: DINO 0.936, matching error 17.8 vs 0.902 / 19.6 (InsertAnything+TRELLIS). SD: DINO 0.913, ME 21.4 vs 0.848 / 75.4 (AnyDoor+TRELLIS) | Code released → 3D-aware baseline. No scale metric; ME is computed after resizing the geometric condition; notes aspect-ratio errors from the 3D proxy. FLUX backbone is heavy for free GPUs — check the SD variant |
+| **POCI-Diff** — Rigo et al., 2026 ([arXiv:2601.14056](https://arxiv.org/abs/2601.14056)) | 3D-layout-guided image generation and editing | 3D boxes projected to occlusion-aware masks; depth-conditioned ControlNet; Blended Latent Diffusion for per-object prompts; IP-Adapter for identity; SD 1.5 (a fine-tuned community checkpoint, because IP-Adapter works poorly on vanilla SD 1.5) | ControlNet fine-tuned on 4K layout depth maps; Build-A-Scene benchmarks (100 scenes × 5 seeds) | Object accuracy 78.3 vs 53.5 (Build-A-Scene); mIoU 0.728 vs 0.772; user preference 76.8% | Closest design to ours → adopt occlusion-aware masks and box-depth conditioning (experiment E3b). No size evaluation; no code released. Lesson for F2: pick an SD 1.5 base where IP-Adapter works well |
+| **RoomEditor** — Lin et al., NeurIPS 2025 ([code + data](https://github.com/stonecutter-21/roomeditor)); extended as RoomEditor++ ([arXiv:2512.17573](https://arxiv.org/abs/2512.17573)) | Furniture insertion into room photos | Parameter-sharing dual U-Net initialised from SD 1.5-Inpainting | RoomBench: internet product + scene images, 7,298 train / 895 test pairs, 27 categories, hand-labelled masks; 2D only, no 3D boxes or dimensions | FID 18.42 vs 28.03, DINO 85.47 vs 76.91 (vs AnyDoor); ~3.2 GB GPU memory at inference | Furniture-specific baseline that fits free GPUs; RoomBench usable for identity/realism checks (not for size). No metric size |
+
+**Gap:** all three control *where* an object goes; none measures whether it comes out at its real physical size (our RQ1).
+
+## Also from the lecturer's list
+- **Placing Any Object at Any 3D Position** — Zhang et al., AAAI-26 (demo track, 2 pages). User-defined 3D box (position, rotation, scale) over boxes detected with Grounding DINO + DepthPro + SAM; Zero123 for viewpoint; rendered depth maps via ControlNet-style extractors; DINOv2 identity tokens. No training details, no quantitative evaluation, code link returns 404. Closest concept; scale is a user parameter, not real dimensions.
+- **ObjectDrop** — Winter et al., ECCV 2024 ([arXiv:2403.18818](https://arxiv.org/abs/2403.18818)). Counterfactual data: photograph a scene, remove one object, re-photograph with camera and light unchanged. Precedent for our before/after real-world test.
+- **ObjectMate** — Winter et al., ICCV 2025 ([arXiv:2412.08645](https://arxiv.org/abs/2412.08645)). Mass-produced objects (e.g. IKEA furniture) recur across web images; used to build multi-view reference sets. Idea for an extension: several listing photos as references.
+- **PhysInsert** — Gong et al., 2026 ([arXiv:2610.40453](https://arxiv.org/abs/2610.40453)). Object–scene interactions (shadows, reflections, occlusion changes). Relevant to realism, not to size.
+
 ## 0. Reference-based object insertion (the generation step)
 - **Paint by Example** — Yang et al., 2022, [arXiv:2211.13227](https://arxiv.org/abs/2211.13227). Exemplar-guided inpainting trained self-supervised; inserts an object from a reference image into a masked region.
 - **AnyDoor** — Chen et al., CVPR 2024, [arXiv:2307.09481](https://arxiv.org/abs/2307.09481). Regenerates a box-marked region of a scene using the target object as template; trained on image pairs of the same object from videos.
